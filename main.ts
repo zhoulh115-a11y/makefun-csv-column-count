@@ -4,6 +4,12 @@ const inputName = fs.readdirSync("/input")[0];
 const data = fs.readFileSync("/input/" + inputName);
 const length = data.length;
 
+// ASCII marker bytes used by the scanner below.
+const COMMA = 44;
+const QUOTE = 34;
+const LF = 10;
+const DIGIT_ZERO = 48;
+
 // Byte-level scan: comma is 44, double-quote is 34, LF is 10.
 // UTF-8 continuation/lead bytes are all >= 128, so no multi-byte
 // character can be mistaken for one of these ASCII markers.
@@ -23,30 +29,30 @@ function writeCount(value) {
   while (divisor * 10 <= value) divisor *= 10;
   while (divisor >= 1) {
     const digit = Math.floor(value / divisor);
-    out[outPos++] = 48 + digit;
+    out[outPos++] = DIGIT_ZERO + digit;
     value -= digit * divisor;
     divisor = Math.floor(divisor / 10);
   }
-  out[outPos++] = 10;
+  out[outPos++] = LF;
 }
 
 for (let i = 0; i < length; i++) {
   const byte = data[i];
-  if (byte === 10) {
+  if (byte === LF) {
     writeCount(fields);
     fields = 1;
     inQuotes = false;
     lineHasBytes = false;
   } else {
     lineHasBytes = true;
-    if (byte === 34) {
-      if (inQuotes && i + 1 < length && data[i + 1] === 34) {
+    if (byte === QUOTE) {
+      if (inQuotes && i + 1 < length && data[i + 1] === QUOTE) {
         // Doubled quote inside quotes: one literal quote, flag stays on.
         i++;
       } else {
         inQuotes = !inQuotes;
       }
-    } else if (byte === 44 && !inQuotes) {
+    } else if (byte === COMMA && !inQuotes) {
       fields++;
     }
   }
